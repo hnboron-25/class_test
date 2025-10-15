@@ -1,0 +1,48 @@
+---
+title: "Coding_Exercises"
+output: html_document
+---
+
+```{r, include=FALSE}
+source("setup.R")
+data("knz_bison")
+```
+
+**1. Create a new column in the bison dataset that calculates the individual’s age at the time of observation.**
+```{r}
+knz_bison <- knz_bison %>% mutate("Age" = rec_year - animal_yob)
+```
+
+**2. Write a function that will first filter the bison dataset based on any user-specified weight threshold (returning the filtered dataset).**
+
+```{r}
+filter_weight <- function(x) {knz_bison %>% filter(x > animal_weight)}
+
+#test to see if it works, filter all animals below a weight of 1000lb
+filter_weight(1000)
+
+??knz_bison
+
+```
+
+**3. Create a boxplot showing weight distribution between male and female bison, and then conduct a t-test to see if weight is significantly difference between males and females.**
+
+```{r}
+ggplot(knz_bison, aes(x = animal_sex, y = animal_weight, fill = animal_sex)) + 
+  geom_boxplot() + 
+  labs(title = "Bison Weight Distribution by Sex",
+       x = "Sex",
+       y = "Weight (lbs)")
+
+# Conduct T-Test
+#First test for equal variance with Levene Test:
+knz_bison %>% levene_test(animal_weight ~ animal_sex)
+
+```
+p-value is below 0.05, so there is not equal variance. So, we need to conduct the non-parametric Welch t-test.
+
+```{r}
+knz_bison %>% 
+  t_test(animal_weight ~ animal_sex, var.equal = FALSE, detailed = TRUE)
+```
+The extremely small p-value tells us that there is a low probability that the sex to weight relationship occured by chance. Thus, the variable of sex has a profound effect on bison weight.
